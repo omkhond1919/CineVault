@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CineVault — Live Movie Database</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">▶</span>
+        <span class="logo-text">CineVault</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search any movie…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <div class="search-spinner" id="searchSpinner"></div>
+        <button class="search-clear" id="clearSearch" aria-label="Clear">✕</button>
+      </div>
+
+      <div class="header-right">
+        <span class="api-badge" id="apiBadge" title="Click to change API key">⚙ TMDB Key</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== API KEY SETUP PANEL ===== -->
+  <div class="api-banner" id="apiBanner">
+    <div class="api-banner-inner">
+      <span class="api-banner-icon">🔑</span>
+      <div class="api-banner-text">
+        <strong>Connect your free TMDB API key</strong> to search millions of movies live.
+        Get one free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>
+      </div>
+      <div class="api-input-row">
+        <input type="text" id="apiKeyInput" class="api-key-input" placeholder="Paste TMDB API key (v3 auth)…" />
+        <button class="api-key-save" id="apiKeySave">Save &amp; Connect</button>
+      </div>
+      <button class="api-banner-close" id="apiBannerClose" aria-label="Dismiss">✕</button>
+    </div>
+  </div>
+
+  <!-- ===== CATEGORY TABS ===== -->
+  <div class="tabs-row">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="trending">🔥 Trending</button>
+      <button class="tab-btn" data-tab="popular">⭐ Popular</button>
+      <button class="tab-btn" data-tab="toprated">🏆 Top Rated</button>
+      <button class="tab-btn" data-tab="upcoming">🎬 Upcoming</button>
+      <button class="tab-btn" data-tab="nowplaying">🎥 Now Playing</button>
+    </div>
+  </div>
+
+  <!-- ===== GENRE CHIPS ===== -->
+  <div class="filter-row">
+    <div class="filter-scroll" id="genreFilters">
+      <button class="genre-chip active" data-genre="0">All Genres</button>
+    </div>
+  </div>
+
+  <!-- ===== SECTION HEADING ===== -->
+  <div class="section-header container">
+    <h2 class="section-title" id="sectionTitle">Trending Today</h2>
+    <span class="result-count" id="resultCount"></span>
+  </div>
+
+  <!-- ===== MOVIE GRID ===== -->
+  <main class="container">
+    <div class="movie-grid" id="movieGrid"></div>
+    <p class="no-results" id="noResults">
+      <span>🎬</span><br>No movies found. Try a different search.
+    </p>
+    <div class="pagination" id="pagination"></div>
+  </main>
+
+  <!-- ===== DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal-card" id="modalCard">
+      <button class="modal-close" id="modalClose" aria-label="Close modal">✕</button>
+
+      <div class="modal-backdrop-wrap">
+        <img class="modal-backdrop" id="modalBackdrop" src="" alt="" />
+        <div class="modal-backdrop-gradient"></div>
+        <img class="modal-poster-float" id="modalPosterFloat" src="" alt="" />
+      </div>
+
+      <div class="modal-body">
+        <span class="modal-genre-badge" id="modalGenre"></span>
+        <h2 class="modal-title" id="modalTitle"></h2>
+        <div class="modal-meta-row">
+          <span class="meta-pill" id="modalYear"></span>
+          <span class="meta-pill" id="modalRuntime"></span>
+          <span class="meta-pill meta-pill--gold" id="modalTmdbRating"></span>
+        </div>
+        <p class="modal-tagline" id="modalTagline"></p>
+        <p class="modal-desc" id="modalDesc"></p>
+
+        <div class="modal-details-grid">
+          <div><span class="detail-label">Director</span><span class="detail-val" id="modalDirector">—</span></div>
+          <div><span class="detail-label">Language</span><span class="detail-val" id="modalLanguage">—</span></div>
+          <div><span class="detail-label">Budget</span><span class="detail-val" id="modalBudget">—</span></div>
+          <div><span class="detail-label">Revenue</span><span class="detail-val" id="modalRevenue">—</span></div>
+        </div>
+
+        <div id="castSection">
+          <h4 class="section-label">Cast</h4>
+          <div class="modal-cast" id="modalCast"></div>
+        </div>
+
+        <div class="modal-rating-section">
+          <h4 class="section-label">Your Rating</h4>
+          <div class="modal-stars" id="modalStars"></div>
+          <p class="modal-avg" id="modalAvg"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button class="trailer-btn" id="trailerBtn">▶ Watch Trailer</button>
+          <a class="tmdb-link" id="tmdbLink" href="#" target="_blank" rel="noopener">View on TMDB ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TRAILER MODAL ===== -->
+  <div class="trailer-overlay" id="trailerOverlay">
+    <div class="trailer-card">
+      <button class="trailer-close" id="trailerClose">✕</button>
+      <div class="trailer-embed" id="trailerEmbed"></div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
